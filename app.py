@@ -112,6 +112,36 @@ def cleanup_expired_media() -> None:
             pass
 
 
+def strip_common_metadata(source: Path, destination: Path) -> None:
+    """Re-encode into a normalized MP4, dropping common container/stream metadata.
+
+    This is best-effort privacy hygiene, not a guarantee that every possible
+    identifying signal or side channel is removed.
+    """
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    command = [
+        "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(source), "-map", "0:v:0", "-map", "0:a?", "-sn", "-dn",
+        "-map_metadata", "-1", "-map_metadata:s", "-1", "-map_chapters", "-1",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+        "-metadata", "title=", "-metadata", "comment=", "-metadata", "creation_time=",
+        str(destination),
+    ]
+    try:
+        result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                timeout=120, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        destination.unlink(missing_ok=True)
+        raise HTTPException(status_code=422, detail="Não foi possível preparar o vídeo para a prévia segura.") from None
+    if result.returncode or not destination.is_file() or destination.stat().st_size == 0:
+        destination.unlink(missing_ok=True)
+        raise HTTPException(status_code=422, detail="Não foi possível preparar o vídeo para a prévia segura.")
+    if destination.stat().st_size > MAX_VIDEO_BYTES:
+        destination.unlink(missing_ok=True)
+        raise HTTPException(status_code=413, detail="O vídeo processado excede o limite de 80 MB.")
+
+
 def download_public_video(url: str) -> tuple[Path, dict | None]:
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     request_id = uuid.uuid4().hex
@@ -147,11 +177,13 @@ def download_public_video(url: str) -> tuple[Path, dict | None]:
         source = max(candidates, key=lambda p: p.stat().st_size)
         if source.stat().st_size > MAX_VIDEO_BYTES:
             raise HTTPException(status_code=413, detail="O vídeo excede o limite de 80 MB deste teste.")
-        suffix = source.suffix.lower()
-        if not re.fullmatch(r"\.[a-z0-9]{1,8}", suffix):
-            suffix = ".mp4"
-        destination = MEDIA_DIR / f"{request_id}{suffix}"
+        destination = MEDIA_DIR / f"{request_id}.mp4"
+        staged = MEDIA_DIR / f".{request_id}.processing.mp4"
+        # Normalize/re-encode before the user previews or can approve the file.
+        strip_common_metadata(source, staged)
+        staged.replace(destination)
         # Try recognizing the audio itself first; only send the first 12 seconds.
+        # Recognition uses the source audio only; the posted artifact is the staged MP4 above.
         recognized = None
         audio_file = temp_dir / "recognize.wav"
         extract = subprocess.run(
@@ -162,7 +194,6 @@ def download_public_video(url: str) -> tuple[Path, dict | None]:
         if extract.returncode == 0 and audio_file.is_file() and audio_file.stat().st_size > 4096:
             recognized = recognize_with_shazam(audio_file)
 
-        shutil.copyfile(source, destination)
         return destination, recognized or public_music_metadata(info if isinstance(info, dict) else {})
 
 

@@ -4,73 +4,385 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08060d">
-<title>Vídeo e música do TikTok</title>
+<title>TikPost — vídeo e música do TikTok</title>
+<meta name="description" content="Encontre a música de um vídeo público do TikTok, assista e baixe o vídeo.">
+<link rel="canonical" href="https://tikpost.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TikPost">
+<meta property="og:title" content="TikPost — vídeo e música do TikTok">
+<meta property="og:description" content="Encontre a música de um vídeo público do TikTok, assista e baixe o vídeo.">
+<meta property="og:url" content="https://tikpost.pages.dev/">
+<meta property="og:image" content="https://tikpost.pages.dev/preview.jpg">
+<meta property="og:image:secure_url" content="https://tikpost.pages.dev/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Ícone do TikTok com uma seta para baixar, usado como imagem de prévia do TikPost.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TikPost — vídeo e música do TikTok">
+<meta name="twitter:description" content="Encontre a música de um vídeo público do TikTok, assista e baixe o vídeo.">
+<meta name="twitter:image" content="https://tikpost.pages.dev/preview.jpg">
 <style>
-:root{--bg:#08060d;--box:#130e1f;--line:#2b1f45;--ink:#f3eefc;--muted:#9a8db8;--uv:#8a2be2;--uv2:#a855ff;--err:#ff7a90;color-scheme:dark}
-*{box-sizing:border-box}html,body{min-height:100%}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-main{max-width:520px;margin:0 auto;padding:24px 18px 48px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+:root{--bg:#211a32;--box:#2a233c;--line:#514467;--ink:#f3eefc;--muted:#9a8db8;--uv:#8a2be2;--uv2:#a855ff;--err:#ff7a90;color-scheme:dark}
+*{box-sizing:border-box}html,body{min-height:100%}body{margin:0;background:radial-gradient(ellipse at 14% 8%,rgba(114,71,154,.48),transparent 44%),radial-gradient(ellipse at 88% 72%,rgba(46,111,139,.26),transparent 42%),linear-gradient(145deg,#2a2040 0%,#211d36 52%,#20283b 100%);background-attachment:fixed;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:520px;margin:0 auto;padding:42px 18px 14px;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}.brand{display:flex;align-items:center;gap:10px;margin:0 0 22px}.brand img{width:42px;height:42px;object-fit:cover;border-radius:11px}.brand span{font-size:1.25rem;font-weight:750;letter-spacing:.01em;color:var(--ink)}
 h1{margin:0 0 22px;font-size:1.7rem;line-height:1.15;font-weight:700;letter-spacing:-.02em}
 input{width:100%;font:inherit;color:var(--ink);background:var(--box);border:1px solid var(--line);border-radius:12px;padding:14px;outline:none}input::placeholder{color:#6b5f87}input:focus{border-color:var(--uv2);box-shadow:0 0 0 3px rgba(168,85,255,.25)}
 button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;width:100%;background:var(--uv);color:#fff;box-shadow:0 8px 24px -10px var(--uv);margin-top:12px}button:hover{background:var(--uv2)}button:disabled{opacity:.6;cursor:wait}:focus-visible{outline:3px solid var(--uv2);outline-offset:2px}
 .msg{margin-top:14px;min-height:1.3em;font-size:.95rem;color:var(--muted)}.msg.err{color:var(--err)}
-#resultado{display:none}.ig{margin-top:28px;border-top:1px solid var(--line);padding-top:22px}.ig h2{font-size:1.2rem}.ig small{color:var(--muted)}.ig button.secondary{background:#30243f;box-shadow:none}.ig textarea{width:100%;font:inherit;color:var(--ink);background:var(--box);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:100px}.ig-preview{border:1px solid var(--uv2);border-radius:14px;padding:14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}.ig-tags{display:flex;flex-wrap:wrap;gap:8px}.ig-tags button{width:auto;margin:0;padding:8px 10px;font-size:.9rem}.box{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}.label{margin:0 0 4px;color:var(--muted);font-size:.9rem}#musica{margin:0;font-weight:650;font-size:1.1rem;overflow-wrap:anywhere}video{width:100%;max-height:70vh;border-radius:14px;background:#000;display:block;margin-top:16px}.download{display:block;margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-align:center;text-decoration:none}.download:hover{border-color:var(--uv2)}.back{display:inline-block;margin-top:18px;color:var(--muted);text-decoration:underline;cursor:pointer}[hidden]{display:none!important}
+#resultado{display:none}.box{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}.label{margin:0 0 4px;color:var(--muted);font-size:.9rem}#musica{margin:0;font-weight:650;font-size:1.1rem;overflow-wrap:anywhere}#legenda{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.copy{width:auto;margin:12px 0 0;padding:9px 14px;font-size:.9rem;box-shadow:none}video{width:100%;max-height:70vh;border-radius:14px;background:#000;display:block;margin-top:16px}.download{display:block;margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-align:center;text-decoration:none}.download:hover{border-color:var(--uv2)}.back{display:inline-block;margin-top:18px;color:var(--muted);text-decoration:underline;cursor:pointer}.site-footer{max-width:520px;margin:0 auto;padding:8px 18px 12px;color:var(--muted);font-size:.82rem}.site-footer nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.site-footer a,.legal a{color:#d4b8ff}.cookie-note{position:fixed;z-index:20;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 24px));display:flex;align-items:center;gap:16px;padding:14px 16px;background:#171022;border:1px solid #49356a;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.65);color:var(--ink);font-size:.9rem}.cookie-copy{flex:1;min-width:0}.cookie-copy strong{display:block;margin-bottom:3px}.cookie-copy p{margin:0;color:#c7badb}.cookie-copy a{color:#d4b8ff;text-underline-offset:3px}.cookie-links{display:inline-flex;gap:12px;margin-left:6px}.cookie-links a{color:#d4b8ff;text-underline-offset:3px}.cookie-note button{flex:none;width:auto;min-width:92px;margin:0;padding:10px 14px;font-size:.92rem;box-shadow:none}@media(max-width:560px){.cookie-note{align-items:flex-start;gap:10px;padding:12px}.cookie-copy{font-size:.84rem}.cookie-links{gap:8px;margin-left:0}.cookie-note button{min-width:76px;padding:9px 10px;margin-top:2px}}.legal{max-width:760px;margin:0 auto;padding:0 18px 48px}.legal>details{background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:6px 0;padding:9px 2px}.legal details details{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:12px 4px}.legal summary{cursor:pointer;font-weight:600;font-size:.92rem}.legal details details summary{font-weight:550;color:#ded6eb}.legal h2{font-size:1.15rem;margin:18px 0 8px}.legal p,.legal li{font-size:.94rem;color:#ded6eb}.legal ul{padding-left:22px}.legal details[open] summary{margin-bottom:12px}[hidden]{display:none!important}
+
+/* Liquid Glass-inspired button treatment, adapted from nikdelvin/liquid-glass (MIT). */
+button{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(205,165,255,.48),rgba(138,43,226,.62) 54%,rgba(101,30,166,.58));background-clip:padding-box;box-shadow:inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(23,7,43,.24),0 8px 24px -10px rgba(138,43,226,.8);-webkit-backdrop-filter:blur(5px) saturate(1.25);backdrop-filter:blur(5px) saturate(1.25);transition:transform .22s ease,filter .22s ease,box-shadow .22s ease,background .22s ease,opacity .32s ease;animation:button-fade-in .58s ease both}
+button::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,rgba(255,255,255,.22),transparent 44%,rgba(255,255,255,.05));}
+button:hover:not(:disabled){opacity:.84;background:linear-gradient(145deg,rgba(220,188,255,.56),rgba(168,85,255,.68) 54%,rgba(121,42,190,.63));transform:translateY(-1px);box-shadow:inset 0 1px 1px rgba(255,255,255,.48),inset 0 -1px 2px rgba(23,7,43,.22),0 10px 26px -10px rgba(168,85,255,.9)}
+button:active:not(:disabled){transform:scale(.985)}
+button:disabled{opacity:.72}
+.copy{background:linear-gradient(145deg,rgba(205,165,255,.21),rgba(138,43,226,.34));box-shadow:inset 0 1px 1px rgba(255,255,255,.34),inset 0 -1px 2px rgba(23,7,43,.2)}
+.cookie-note button{background:linear-gradient(145deg,rgba(205,165,255,.21),rgba(138,43,226,.36));box-shadow:inset 0 1px 1px rgba(255,255,255,.34),inset 0 -1px 2px rgba(23,7,43,.2)}
+@media(hover:none){button:hover:not(:disabled){transform:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none;animation:none}button:hover:not(:disabled),button:active:not(:disabled){transform:none}}
+/* Micro-animations: soft entrance, glass sheen, press feedback and loading state. */
+@keyframes button-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes brand-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes result-enter{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes notice-enter{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes glass-sheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(280%) skewX(-18deg)}}
+@keyframes spin{from{transform:translateY(-50%) rotate(0)}to{transform:translateY(-50%) rotate(360deg)}}
+.brand{animation:brand-enter .55s cubic-bezier(.2,.75,.25,1) both}
+.cookie-note{animation:notice-enter .45s cubic-bezier(.2,.75,.25,1) both}
+#resultado.is-visible{animation:result-enter .42s cubic-bezier(.2,.75,.25,1) both}
+button::after{content:"";position:absolute;top:-35%;bottom:-35%;left:0;width:36%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);transform:translateX(-120%) skewX(-18deg);opacity:0}
+@media(hover:hover){button:not(:disabled):hover::after{opacity:1;animation:glass-sheen .72s ease-out both}}
+button:not(:disabled):active{filter:brightness(1.12)}
+button.button-loading{cursor:progress;padding-right:42px}
+button.button-loading::after{content:"";position:absolute;left:auto;top:50%;right:16px;bottom:auto;width:15px;height:15px;border:2px solid rgba(255,255,255,.38);border-top-color:#fff;border-radius:50%;background:none;opacity:1;transform:translateY(-50%);animation:spin .72s linear infinite}
+@media(prefers-reduced-motion:reduce){.brand,.cookie-note,#resultado.is-visible{animation:none}button::after{display:none}button.button-loading::after{display:block;animation:none;border-color:#fff;border-right-color:transparent}}
+
+
+
+/* Soft floating TikPost download marks over a colorful, non-black gradient. */
+:root{--floating-logo:url("data:image/png;base64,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")}
+.floating-logos{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:paint}
+.floating-logo{position:absolute;left:var(--x);bottom:-18vh;width:var(--size);height:var(--size);background:var(--floating-logo) center/contain no-repeat;opacity:0;animation:logo-float-up var(--duration) linear var(--delay) infinite;}
+@keyframes logo-float-up{0%{opacity:0;transform:translate3d(0,12vh,0) rotate(-16deg)}8%{opacity:var(--alpha)}76%{opacity:var(--alpha)}100%{opacity:0;transform:translate3d(var(--drift),-125vh,0) rotate(28deg)}}
+main,.site-footer,.legal{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.floating-logo{animation:none;bottom:auto;top:var(--y);opacity:.075;will-change:auto}}
+
+
+/* Product explainer cards: subtle glass surfaces matching TikPost's violet/blue identity. */
+main{z-index:2}
+.info-sections{position:relative;z-index:1;width:min(920px,100%);margin:4px auto 0;padding:0 18px 20px;display:grid;gap:34px}
+.info-group h2{margin:0 0 14px;font-size:1.18rem;letter-spacing:-.015em;color:var(--ink)}
+.info-group .section-hint{margin:-7px 0 14px;color:var(--muted);font-size:.88rem}
+.info-cards{display:grid;gap:12px}
+.steps-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.features-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.info-card{position:relative;isolation:isolate;overflow:hidden;min-width:0;padding:15px;border:1px solid rgba(224,207,255,.27);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(157,116,204,.075));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 1px 1px 1px rgba(255,255,255,.16),inset -1px -1px 2px rgba(204,145,255,.14),inset 2px 0 2px rgba(104,225,255,.10),0 8px 24px rgba(12,10,26,.12)}
+.info-card::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:linear-gradient(132deg,rgba(255,255,255,.105),transparent 35%,rgba(174,121,255,.035) 68%,rgba(102,228,255,.055));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 1px 0 0 rgba(180,142,255,.12)}
+.info-card>*{position:relative;z-index:1}
+.info-icon{width:34px;height:34px;display:grid;place-items:center;margin-bottom:12px;border:1px solid rgba(212,184,255,.22);border-radius:11px;background:rgba(168,85,255,.12);color:#e0c5ff}
+.info-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.info-card h3{margin:0 0 5px;font-size:.96rem;line-height:1.35;color:#fff}
+.info-card p{margin:0;color:#c8bfd8;font-size:.83rem;line-height:1.5}
+.step-card{position:relative;padding-top:17px}
+.step-number{position:absolute;right:13px;top:12px;color:rgba(225,206,255,.48);font-size:.72rem;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.features-grid .info-card{padding:14px}
+.features-grid .info-icon{margin-bottom:10px}
+.institutional-footer{position:relative;z-index:1;margin:0 auto;padding:18px 18px max(30px,env(safe-area-inset-bottom));text-align:center;color:#d4cbe3;font-size:.87rem}
+.institutional-footer p{max-width:600px;margin:0 auto;opacity:.88}
+@media(max-width:700px){.info-sections{margin-top:4px;gap:28px}.steps-grid{grid-template-columns:1fr}.step-card{display:grid;grid-template-columns:36px 1fr;column-gap:12px;align-items:start;padding:14px}.step-card .info-icon{grid-row:1 / span 2;margin:0}.step-card h3{padding-right:25px}.step-card p{grid-column:2}.step-number{right:13px;top:13px}.features-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.info-sections{padding-left:14px;padding-right:14px}.features-grid{gap:9px}.features-grid .info-card{padding:12px}.info-card h3{font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){.info-card{scroll-behavior:auto}}
+
+
+/* Compact, translucent cookie notice and legal navigation at the page bottom. */
+.cookie-note{width:min(530px,calc(100% - 24px));gap:10px;padding:9px 12px;background:rgba(27,20,42,.72);border:1px solid rgba(207,180,255,.23);border-radius:12px;box-shadow:0 8px 24px rgba(5,3,14,.28);-webkit-backdrop-filter:blur(6px) saturate(1.1);backdrop-filter:blur(6px) saturate(1.1);font-size:.78rem;line-height:1.35}
+.cookie-copy strong{margin-bottom:1px}.cookie-copy p{color:#e0d8eb}
+.cookie-note button{min-width:72px;padding:7px 10px;font-size:.78rem;border-color:rgba(255,255,255,.28);background:linear-gradient(145deg,rgba(205,165,255,.17),rgba(138,43,226,.28));box-shadow:inset 0 1px 1px rgba(255,255,255,.25)}
+.site-footer{padding-top:20px}.legal{padding-bottom:12px}
+@media(max-width:560px){.cookie-note{gap:8px;padding:8px 10px;align-items:center}.cookie-copy{font-size:.75rem}.cookie-note button{min-width:64px;margin:0;padding:7px 8px;font-size:.75rem}}
+
+
+/* Glass edge highlights also preserve the look in browsers without SVG backdrop refraction. */
+button{border-color:rgba(235,225,255,.43);box-shadow:inset 1px 1px 1px rgba(255,255,255,.42),inset -1px -1px 2px rgba(197,124,255,.24),inset 2px 0 2px rgba(99,230,255,.16),0 8px 24px -10px rgba(138,43,226,.65)}
+.cookie-note{background:rgba(27,20,42,.65);border-color:rgba(224,206,255,.32);box-shadow:inset 1px 1px 1px rgba(255,255,255,.23),inset -1px -1px 2px rgba(206,128,255,.18),inset 2px 0 2px rgba(111,218,255,.11),0 8px 24px rgba(5,3,14,.26)}
+.cookie-note button{box-shadow:inset 1px 1px 1px rgba(255,255,255,.34),inset -1px -1px 2px rgba(210,132,255,.22),inset 2px 0 2px rgba(107,224,255,.14)}
+
+
+/* Private creator workflow */
+.ig{margin-top:30px;border-top:1px solid var(--line);padding-top:22px}.ig h2{font-size:1.2rem}.ig small,.ig .muted{color:var(--muted)}.ig input,.ig textarea{width:100%;font:inherit;color:var(--ink);background:var(--box);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:8px}.ig textarea{min-height:130px;resize:vertical}.ig button{margin-top:10px}.ig button.secondary{background:#30243f;box-shadow:none}.ig button:disabled{opacity:.6}.ig-preview{border:1px solid var(--uv2);border-radius:14px;padding:14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--box)}.ig-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ig-tags span{background:#30243f;border-radius:999px;padding:5px 9px}.ig .ig-warning{font-size:.88rem;color:var(--muted)}.ig .msg{min-height:1.3em}
 </style>
+<!-- MIT License
+
+Copyright (c) 2025 Nikita Stadnik
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Adapted effect: https://github.com/nikdelvin/liquid-glass
+ -->
+<!-- Lucide Icons license
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
 </head>
 <body>
+<div class="floating-logos" aria-hidden="true">
+<span class="floating-logo" style="--x:3%;--size:42px;--duration:29s;--delay:-4s;--drift:32px;--alpha:0.15;--y:5%"></span>
+<span class="floating-logo" style="--x:14%;--size:31px;--duration:25s;--delay:-15s;--drift:-26px;--alpha:0.11;--y:13%"></span>
+<span class="floating-logo" style="--x:25%;--size:52px;--duration:37s;--delay:-9s;--drift:42px;--alpha:0.13;--y:22%"></span>
+<span class="floating-logo" style="--x:37%;--size:34px;--duration:32s;--delay:-21s;--drift:-34px;--alpha:0.11;--y:35%"></span>
+<span class="floating-logo" style="--x:48%;--size:46px;--duration:27s;--delay:-12s;--drift:28px;--alpha:0.14;--y:47%"></span>
+<span class="floating-logo" style="--x:59%;--size:30px;--duration:35s;--delay:-18s;--drift:-24px;--alpha:0.1;--y:59%"></span>
+<span class="floating-logo" style="--x:69%;--size:50px;--duration:31s;--delay:-6s;--drift:38px;--alpha:0.14;--y:68%"></span>
+<span class="floating-logo" style="--x:81%;--size:34px;--duration:28s;--delay:-24s;--drift:-32px;--alpha:0.11;--y:78%"></span>
+<span class="floating-logo" style="--x:92%;--size:43px;--duration:39s;--delay:-16s;--drift:24px;--alpha:0.13;--y:89%"></span>
+<span class="floating-logo" style="--x:8%;--size:28px;--duration:34s;--delay:-28s;--drift:30px;--alpha:0.09;--y:27%"></span>
+<span class="floating-logo" style="--x:54%;--size:36px;--duration:41s;--delay:-30s;--drift:-38px;--alpha:0.1;--y:74%"></span>
+<span class="floating-logo" style="--x:87%;--size:29px;--duration:30s;--delay:-34s;--drift:35px;--alpha:0.1;--y:41%"></span>
+</div>
+
 <main>
+<header class="brand"><img src="/preview.jpg" alt=""><span>TikPost</span></header>
 <section id="inicio">
 <h1>Cole o link do vídeo do TikTok</h1>
 <form id="form">
 <input id="link" type="url" inputmode="url" autocomplete="off" aria-label="Link do vídeo" placeholder="https://www.tiktok.com/@usuario/video/…" required>
 <button id="enviar" type="submit">Buscar vídeo e música</button>
 </form>
+<aside id="cookie-note" class="cookie-note" aria-label="Aviso de cookies"><div class="cookie-copy"><strong>Cookies</strong><p>Sem cookies próprios de anúncios ou medição. <a href="#cookies" data-policy="cookies">Detalhes</a></p></div><button id="cookie-close" type="button" aria-label="Fechar aviso de cookies">Entendi</button></aside>
 <div id="msg" class="msg" role="status" aria-live="polite"></div>
 </section>
 <section id="resultado" aria-live="polite">
 <div class="box"><p class="label">Música</p><p id="musica">—</p></div>
+<div class="box" id="legenda-box" hidden><p class="label">Legenda sugerida pela IA</p><p id="legenda"></p><p id="fonte-legenda" class="label" hidden></p><button id="copiar-legenda" class="copy" type="button">Copiar legenda</button></div>
+<div class="box" id="alt-box" hidden><p class="label">Texto ALT</p><p id="alt"></p><button id="copiar-alt" class="copy" type="button">Copiar ALT</button></div>
+<p id="aviso-legenda" class="msg" hidden></p>
 <video id="video" controls playsinline></video>
 <a id="baixar" class="download" href="#" rel="noopener" download>Baixar vídeo</a>
 <a id="voltar" class="back" href="#">Buscar outro vídeo</a>
+<section class="ig" id="igArea" aria-labelledby="igTitle">
+<h2 id="igTitle">Instagram Reels · área privada</h2>
+<p id="igStatus" class="msg" role="status" aria-live="polite">Verificando a configuração segura do servidor…</p>
+<div id="igGate" hidden><form id="igUnlock"><label for="igAreaPassword">Senha da área privada</label><input id="igAreaPassword" type="password" autocomplete="current-password" required maxlength="256"><button type="submit">Desbloquear</button></form></div>
+<div id="igLogin" hidden><p>Informe a conta que você controla. O usuário exato confirmado será mostrado na prévia antes de qualquer envio.</p><form id="igLoginForm"><label for="igUsername">Usuário do Instagram</label><input id="igUsername" autocomplete="username" required maxlength="30"><label for="igPassword">Senha do Instagram</label><input id="igPassword" type="password" autocomplete="current-password" required maxlength="256"><button type="submit">Conectar conta</button></form></div>
+<div id="igPost" hidden><p id="igAccount" class="muted"></p><p class="label">Arquivo MP4 processado que será enviado:</p><video id="igPreviewVideo" controls playsinline></video><p class="label">Legenda atual gerada pelo TikPost AI, com cinco sugestões automáticas de hashtags (revise ou edite antes de aprovar).</p><textarea id="igCaption" maxlength="2200" aria-label="Legenda exata para Instagram" placeholder="A legenda gerada pelo TikPost aparecerá aqui"></textarea><div id="igTags" class="ig-tags" aria-label="Cinco hashtags sugeridas"></div><p class="ig-warning">O vídeo mostrado acima é o mesmo arquivo processado que será enviado como Reel. Metadados comuns são removidos pelo processamento; isso não garante remoção completa de todos os identificadores.</p><button id="igPrepare" type="button">Gerar prévia exata</button><div id="igPreview" class="ig-preview" hidden></div><label id="igConsentWrap" hidden><input id="igConsent" type="checkbox"> Revisei a conta, o vídeo e a legenda exatos exibidos acima e quero publicar este Reel.</label><button id="igApprove" type="button" hidden disabled>Confirmar e publicar este Reel</button><button class="secondary" id="igLogout" type="button">Sair da área privada</button></div>
 </section>
-<section class="ig" id="igArea">
-<h2>Instagram pessoal · área privada</h2>
-<p class="msg" id="igStatus" role="status" aria-live="polite">Verificando a configuração…</p>
-<div id="igGate" hidden><form id="igUnlock"><label for="igAreaPassword">Senha da área privada</label><input id="igAreaPassword" type="password" autocomplete="current-password" required><button type="submit">Desbloquear</button></form></div>
-<div id="igLogin" hidden><p>Conta de criador configurada. Os dados de login do Instagram são usados somente nesta sessão em memória.</p><form id="igLoginForm"><label for="igUsername">Usuário do Instagram</label><input id="igUsername" autocomplete="username" required><label for="igPassword">Senha do Instagram</label><input id="igPassword" type="password" autocomplete="current-password" required><button type="submit">Conectar conta</button></form></div>
-<div id="igPost" hidden><p id="igAccount"></p><label for="igCaption">Legenda exata (até 2.200 caracteres)</label><textarea id="igCaption" maxlength="2200" placeholder="Escreva a legenda do vídeo"></textarea><button class="secondary" id="igSuggest" type="button">Sugerir cinco hashtags</button><div class="ig-tags" id="igTags"></div><button id="igPrepare" type="button">Ver prévia exata</button><div id="igPreview" class="ig-preview" hidden></div><button id="igApprove" type="button" hidden>Confirmar e publicar este vídeo</button><button class="secondary" id="igLogout" type="button">Sair da área privada</button></div>
 </section>
 </main>
+<section class="info-sections" aria-label="Sobre o TikPost">
+  <section class="info-group how-it-works" aria-labelledby="how-title">
+    <h2 id="how-title">Como funciona</h2>
+    <div class="info-cards steps-grid">
+      <article class="info-card step-card">
+        <span class="step-number" aria-hidden="true">01</span>
+        <span class="info-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /> </svg></span>
+        <h3>Cole o link do TikTok</h3><p>Use o link de um vídeo público.</p>
+      </article>
+      <article class="info-card step-card">
+        <span class="step-number" aria-hidden="true">02</span>
+        <span class="info-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /> </svg></span>
+        <h3>Aguarde a identificação</h3><p>O TikPost analisa o vídeo e tenta reconhecer a música.</p>
+      </article>
+      <article class="info-card step-card">
+        <span class="step-number" aria-hidden="true">03</span>
+        <span class="info-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg></span>
+        <h3>Acesse os resultados</h3><p>Confira as informações e baixe o vídeo disponível.</p>
+      </article>
+    </div>
+  </section>
+  <section class="info-group features" aria-labelledby="features-title">
+    <h2 id="features-title">Recursos do TikPost</h2>
+    <div class="info-cards features-grid">
+      <article class="info-card"><span class="info-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg></span><h3>Download de vídeos</h3><p>Sem marca-d’água quando disponível.</p></article>
+      <article class="info-card"><span class="info-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2" /> </svg></span><h3>Identificação de músicas</h3><p>Reconhecimento automático da faixa, quando possível.</p></article>
+      <article class="info-card"><span class="info-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> </svg></span><h3>Informações do vídeo</h3><p>Veja detalhes da música e recursos relacionados.</p></article>
+      <article class="info-card"><span class="info-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /> </svg></span><h3>Simples e rápido</h3><p>Uma página direta, pronta para celular e desktop.</p></article>
+    </div>
+  </section>
+</section>
+<footer class="site-footer">
+<nav aria-label="Informações legais"><a href="#privacidade" data-policy="privacidade">Privacidade</a><a href="#cookies" data-policy="cookies">Cookies</a><a href="#termos" data-policy="termos">Termos</a><a href="https://github.com/icaro-tiktok-video/tiktok-legenda-python/issues/new" target="_blank" rel="noopener noreferrer">Solicitações</a></nav>
+</footer>
+<section class="legal" aria-label="Políticas e termos">
+<details id="legal-info"><summary>Informações legais</summary><p>TikPost é uma ferramenta independente e não é afiliada, patrocinada ou endossada pelo TikTok, Shazam, Apple ou titulares das músicas.</p>
+<details id="privacidade"><summary>Política de Privacidade</summary>
+<p><strong>Vigente desde 6 de dezembro de 2026.</strong> Esta página explica como o TikPost trata dados quando você usa a ferramenta. O operador do serviço é Ícaro Damasceno. Para solicitações de privacidade, direitos ou remoção, use o canal público de solicitações do projeto. Não publique dados pessoais sensíveis.</p>
+<h2>Dados e finalidade</h2>
+<ul>
+<li><strong>Link público do TikTok:</strong> enviado por você e processado para obter o vídeo e os metadados necessários à identificação da música. O serviço não pede login, senha nem cookies do TikTok.</li>
+<li><strong>Vídeo e áudio:</strong> o vídeo é baixado temporariamente no backend hospedado pela Render. Para tentar reconhecer a faixa, até 12 segundos de áudio podem ser extraídos e enviados ao serviço de reconhecimento Shazam. Se o reconhecimento por áudio não funcionar, o serviço pode usar metadados públicos devolvidos pelo TikTok.</li>
+<li><strong>Pesquisa da faixa:</strong> título e artista identificados podem ser consultados em LRCLIB, Deezer, Wikipédia e Wikidata para obter letra e contexto musical.</li>
+<li><strong>Legenda:</strong> dados de pesquisa e letra podem ser enviados ao Workers AI da Cloudflare para gerar a sugestão. O vídeo inteiro e o link original do TikTok não são enviados ao modelo para essa geração.</li>
+<li><strong>Dados técnicos:</strong> Cloudflare e Render podem receber endereço IP, horário, informações do navegador/requisição e registros de segurança/operação, conforme a infraestrutura e as políticas próprias desses fornecedores. O operador não usa analytics, pixels de publicidade ou perfilamento no site.</li>
+</ul>
+<h2>Armazenamento e compartilhamento</h2>
+<p>O TikPost não exige conta e não mantém biblioteca de vídeos ou histórico de buscas. Cópias temporárias necessárias ao processamento são removidas ao fim da etapa temporária; o arquivo de vídeo disponibilizado para reprodução/baixar tem link que expira após até 60 minutos e arquivos expirados são removidos pela rotina de limpeza do backend. Isso não controla cópias, registros técnicos ou prazos que os fornecedores possam manter segundo seus próprios termos. Os dados são compartilhados somente com os fornecedores descritos acima para executar o serviço e com autoridades quando houver obrigação legal.</p>
+<p>Os fornecedores podem operar infraestrutura fora do Brasil. O tratamento por cada um segue os próprios termos e avisos de privacidade: <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a>, <a href="https://www.shazam.com/en-us/privacy" target="_blank" rel="noopener noreferrer">Shazam</a> e <a href="https://www.deezer.com/us/legal/personal-datas" target="_blank" rel="noopener noreferrer">Deezer</a>. A origem do conteúdo é o TikTok; a ferramenta não controla as práticas dessas plataformas.</p>
+<h2>Seus direitos</h2>
+<p>Você pode solicitar confirmação de tratamento, acesso, correção, informação sobre compartilhamento, eliminação de dados tratados com seu consentimento e demais direitos previstos na legislação aplicável, inclusive a LGPD, pelo canal público de solicitações do projeto. Explique o pedido e inclua apenas a informação necessária para localizar o dado; não publique senha, documento completo ou dado sensível. Poderemos pedir elementos mínimos para confirmar que o pedido é seu. Alguns registros podem ser mantidos quando a lei permitir ou exigir. Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+<h2>Segurança e mudanças</h2>
+<p>São adotadas medidas técnicas razoáveis, mas nenhum serviço conectado à Internet pode garantir segurança absoluta. Esta política pode ser atualizada; a versão vigente ficará nesta página com sua data.</p>
+</details>
+<details id="cookies"><summary>Política de Cookies e tecnologias semelhantes</summary>
+<p>O TikPost não instala cookies próprios para publicidade, analytics ou rastreamento, e não usa armazenamento local do navegador para criar perfis ou guardar buscas. Por isso, não há cookies opcionais para aceitar ou recusar no site. O aviso de cookies é apenas informativo e o botão “Entendi” só o fecha na página atual; essa escolha não é gravada.</p>
+<p>A Cloudflare, que hospeda a interface e executa funções, ou outros fornecedores de infraestrutura podem usar cookies estritamente técnicos, identificadores de segurança ou registros necessários para entregar o serviço, prevenir abuso e proteger a rede. Esses recursos podem variar conforme a configuração do fornecedor e são regidos também pelas políticas dele. Se futuramente forem adicionados cookies não essenciais, eles deverão ser informados e uma escolha será oferecida antes de ativá-los.</p>
+</details>
+<details id="termos"><summary>Termos de Uso e Direitos Autorais</summary>
+<p>Ao usar o TikPost, você concorda com estes termos. Se não concordar, não envie links. A ferramenta é experimental, gratuita no momento e fornecida “como está”, sem promessa de disponibilidade, identificação correta da música, precisão da legenda ou compatibilidade permanente com serviços de terceiros. Nada aqui exclui direitos que a legislação aplicável não permita excluir.</p>
+<h2>Uso permitido</h2>
+<ul>
+<li>Use apenas links HTTPS de vídeos públicos que você tem autorização para processar. Não tente acessar conteúdo privado, restrito, removido ou protegido, nem contornar login, CAPTCHA, controles técnicos ou limites da plataforma.</li>
+<li>Você declara ter autorização e base legal para enviar o link e usar o resultado. É sua responsabilidade cumprir os termos do TikTok e as leis aplicáveis, inclusive direitos autorais, direitos de imagem, privacidade e direitos de terceiros.</li>
+<li>Baixar um vídeo ou obter uma identificação musical não transfere direitos nem torna o conteúdo livre para republicação. Obtenha as licenças necessárias antes de copiar, publicar, monetizar ou distribuir vídeo, música, letra, imagem ou texto.</li>
+<li>Não use o serviço para violar direitos, assediar, fraudar, infringir a lei, sobrecarregar a infraestrutura ou prejudicar outras pessoas. O operador pode limitar ou bloquear uso abusivo e atender pedidos legais.</li>
+</ul>
+<h2>Resultados, limites e denúncias</h2>
+<p>A identificação e a legenda são automatizadas e podem estar erradas, incompletas ou conter interpretações não verificadas. Confira tudo, em especial fatos e direitos, antes de publicar; você decide se usa o resultado e responde pelo uso que fizer dele. O serviço não é aconselhamento jurídico nem substitui licenças ou autorização dos titulares.</p>
+<p>Para notificar possível violação ou pedir remoção, use o <a href="https://github.com/icaro-tiktok-video/tiktok-legenda-python/issues/new" target="_blank" rel="noopener noreferrer">canal público de solicitações do projeto</a> e informe o link específico, o direito alegado e o motivo do pedido. Não publique documentos ou dados pessoais sensíveis; pedidos devem conter apenas o necessário. O pedido será analisado; poderá ser solicitado esclarecimento e a medida dependerá dos fatos e da lei. Não envie notificações falsas.</p>
+<p>O TikPost é independente e não representa nem é afiliado ao TikTok, Shazam/Apple, LRCLIB, Deezer, Wikipédia ou Wikidata. Os nomes e marcas pertencem aos respectivos titulares. Os serviços de terceiros podem mudar, bloquear ou encerrar o acesso sem aviso.</p>
+<p>Estes termos são interpretados conforme a legislação brasileira, sem retirar direitos obrigatórios do consumidor ou de titulares de dados. Solicitações: <a href="https://github.com/icaro-tiktok-video/tiktok-legenda-python/issues/new" target="_blank" rel="noopener noreferrer">canal público do projeto</a>.</p>
+</details>
+</details>
+</section>
+
+<footer class="institutional-footer"><p>Tudo o que você precisa para descobrir e baixar conteúdo do TikTok em um só lugar.</p></footer>
 <script>
-const $=id=>document.getElementById(id);const form=$("form");
-const IG_API="https://tiktok-legenda-python.onrender.com";let igToken="",igCsrf="",igApproval="",igVideoFilename="";
+
+/* Adapted from nikdelvin/liquid-glass, MIT License (Copyright 2025 Nikita Stadnik). */
+const supportsLiquidDisplacement=(()=>{const el=document.createElement("div");el.style.cssText="backdrop-filter: url(#test)";return el.style.backdropFilter==="url(#test)"||el.style.backdropFilter==='url("#test")'})();
+function liquidDisplacementFilter(width,height,radius,depth=10,strength=64,aberration=4){
+ const safeW=Math.max(1,width),safeH=Math.max(1,height),r=Math.max(0,Math.min(radius,safeW/2,safeH/2));
+ const map=`<svg height="${safeH}" width="${safeW}" viewBox="0 0 ${safeW} ${safeH}" xmlns="http://www.w3.org/2000/svg"><style>.mix{mix-blend-mode:screen}</style><defs><linearGradient id="Y" x1="0" x2="0" y1="${Math.ceil(r/safeH*15)}%" y2="${Math.floor(100-r/safeH*15)}%"><stop offset="0%" stop-color="#0F0"/><stop offset="100%" stop-color="#000"/></linearGradient><linearGradient id="X" x1="${Math.ceil(r/safeW*15)}%" x2="${Math.floor(100-r/safeW*15)}%" y1="0" y2="0"><stop offset="0%" stop-color="#F00"/><stop offset="100%" stop-color="#000"/></linearGradient></defs><rect width="${safeW}" height="${safeH}" fill="#808080"/><g filter="blur(2px)"><rect width="${safeW}" height="${safeH}" fill="#000080"/><rect width="${safeW}" height="${safeH}" fill="url(#Y)" class="mix"/><rect width="${safeW}" height="${safeH}" fill="url(#X)" class="mix"/><rect x="${depth}" y="${depth}" width="${Math.max(1,safeW-2*depth)}" height="${Math.max(1,safeH-2*depth)}" fill="#808080" rx="${r}" ry="${r}" filter="blur(${depth}px)"/></g></svg>`;
+ const mapUrl="data:image/svg+xml;utf8,"+encodeURIComponent(map);
+ const filter=`<svg height="${safeH}" width="${safeW}" viewBox="0 0 ${safeW} ${safeH}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="displace" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="${safeW}" height="${safeH}" href="${mapUrl}" result="displacementMap"/><feDisplacementMap in="SourceGraphic" in2="displacementMap" scale="${strength+2*aberration}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="displacedR"/><feDisplacementMap in="SourceGraphic" in2="displacementMap" scale="${strength+aberration}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="displacedG"/><feDisplacementMap in="SourceGraphic" in2="displacementMap" scale="${strength}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="displacedB"/><feBlend in="displacedR" in2="displacedG" mode="screen"/><feBlend in2="displacedB" mode="screen"/></filter></defs></svg>`;
+ return "data:image/svg+xml;utf8,"+encodeURIComponent(filter)+"#displace";
+}
+function applyLiquidGlass(surface){
+ if(surface.dataset.liquidGlassReady)return;surface.dataset.liquidGlassReady="1";
+ if(!supportsLiquidDisplacement)return;
+ const redraw=()=>{const rect=surface.getBoundingClientRect();if(!rect.width||!rect.height)return;const cs=getComputedStyle(surface),radius=parseFloat(cs.borderTopLeftRadius)||12;const isCard=surface.classList.contains("info-card"),isNotice=surface.classList.contains("cookie-note");const depth=isCard?9:(isNotice?8:10),strength=isCard?48:(isNotice?40:64),aberration=isCard?3:(isNotice?2:4);const filter=liquidDisplacementFilter(Math.round(rect.width),Math.round(rect.height),radius,depth,strength,aberration);const blur=isCard?"2px":(isNotice?"7px":".6px");const value=`blur(.35px) url("${filter}") blur(${blur}) brightness(1.1) saturate(1.35)`;surface.style.backdropFilter=value;surface.style.webkitBackdropFilter=value};
+ redraw();if("ResizeObserver" in window){const observer=new ResizeObserver(redraw);observer.observe(surface)}else window.addEventListener("resize",redraw,{passive:true});
+}
+/* Keep costly chromatic SVG refraction only on the primary action. Info cards use static glass tint to stay smooth on mobile. */
+document.querySelectorAll("#enviar").forEach(applyLiquidGlass);
+
+const $=id=>document.getElementById(id);const form=$("form");let searchSequence=0;
+const IG_API="https://tiktok-legenda-python.onrender.com";let igToken="",igCsrf="",igApproval="",igVideoFilename="",igGeneratedCaption="",igTagsList=[],igPreviewData=null;
+$("cookie-close").addEventListener("click",()=>$("cookie-note").hidden=true);document.querySelectorAll("[data-policy]").forEach(link=>link.addEventListener("click",()=>{const section=document.getElementById(link.dataset.policy),outer=document.getElementById("legal-info");if(outer)outer.open=true;if(section)section.open=true}));
 function validLink(value){try{const u=new URL(value.trim());return u.protocol==="https:"&&/(^|\.)tiktok\.com$/i.test(u.hostname)}catch{return false}}
+async function loadCaption(music,sequence){
+ const box=$("legenda-box"),notice=$("aviso-legenda");
+ box.hidden=true;$("legenda").textContent="";$("fonte-legenda").hidden=true;
+ notice.textContent="Pesquisando informações e preparando a legenda…";notice.className="msg";notice.hidden=false;
+ try{
+  const response=await fetch("/api/legenda",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({musica:music})});
+  let data={};try{data=await response.json()}catch{}
+  if(sequence!==searchSequence)return;
+  if(!response.ok||data.erro)throw new Error(data.erro||"Não consegui gerar a legenda.");
+  if(data.legenda){$("legenda").textContent=data.legenda;$("legenda-box").hidden=false;igGeneratedCaption=data.legenda.replace(/#[\p{L}\p{N}_]+/gu,"").replace(/[ \t]+\n/g,"\n").trim();igTagsList=[];igCaptionChanged(false);if(igToken)await igLoadTags()}else{$("legenda-box").hidden=true;igGeneratedCaption="";igTagsList=[];igCaptionChanged(false)}
+  $("fonte-legenda").textContent=data.fonte_legenda||"";$("fonte-legenda").hidden=!data.fonte_legenda;
+  notice.textContent=data.aviso_legenda||"";notice.hidden=!data.aviso_legenda;
+ }catch(error){
+  if(sequence!==searchSequence)return;
+  box.hidden=true;notice.textContent=error instanceof TypeError?"Vídeo pronto. Não consegui carregar a legenda; tente novamente.":"Vídeo pronto. A legenda não pôde ser gerada agora.";notice.className="msg err";notice.hidden=false;
+ }
+}
 form.addEventListener("submit",async e=>{
- e.preventDefault();const url=$("link").value.trim();const msg=$("msg");
+ e.preventDefault();const url=$("link").value.trim();const msg=$("msg");const sequence=++searchSequence;
  if(!validLink(url)){msg.textContent="Cole um link HTTPS válido do TikTok.";msg.className="msg err";return}
- const button=$("enviar");button.disabled=true;button.textContent="Processando vídeo…";msg.textContent="";msg.className="msg";
+ const button=$("enviar");button.disabled=true;button.classList.add("button-loading");button.textContent="Baixando vídeo e identificando música…";msg.textContent="";msg.className="msg";
  try{
   const response=await fetch("/api/gerar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});
   let data={};try{data=await response.json()}catch{}
   if(!response.ok||data.erro)throw new Error(data.erro||"Não consegui processar esse vídeo. Tente outro link público.");
   $("musica").textContent=data.musica?.titulo?(data.musica.artista?`${data.musica.titulo} — ${data.musica.artista}`:data.musica.titulo):"Música não identificada automaticamente";
-  if(data.video_url){igVideoFilename=data.video_url.split("/").pop();$("video").src=data.video_url;$("baixar").href=data.video_url;$("video").hidden=false;$("baixar").hidden=false}
+  $("legenda-box").hidden=true;$("alt-box").hidden=true;$("aviso-legenda").hidden=true;
+  const alt=data.alt||(data.musica?.titulo?`Imagem contém vídeo com a música “${data.musica.titulo}”${data.musica.artista?`, de ${data.musica.artista}`:""}.`:"");
+  if(alt){$("alt").textContent=alt;$("alt-box").hidden=false}
+  if(data.video_url){igVideoFilename=new URL(data.video_url,location.href).pathname.split("/").pop();$("igPreviewVideo").src=IG_API+"/media/"+encodeURIComponent(igVideoFilename);$("video").src=data.video_url;$("baixar").href=data.video_url;$("video").hidden=false;$("baixar").hidden=false}
   else{$("video").removeAttribute("src");$("video").hidden=true;$("baixar").hidden=true;throw new Error("O TikTok não forneceu um vídeo disponível para este link.")}
-  $("inicio").hidden=true;$("resultado").style.display="block";window.scrollTo(0,0);
+  $("inicio").hidden=true;$("resultado").style.display="block";$("resultado").classList.remove("is-visible");void $("resultado").offsetWidth;$("resultado").classList.add("is-visible");window.scrollTo(0,0);
+  if(data.musica?.titulo&&data.musica?.artista)void loadCaption(data.musica,sequence);
+  else{$("aviso-legenda").textContent="Não foi possível identificar a música e o artista para gerar a legenda.";$("aviso-legenda").hidden=false}
  }catch(error){msg.textContent=error instanceof TypeError?"Sem conexão com o servidor. Verifique sua internet e tente novamente.":error.message;msg.className="msg err"}
- finally{button.disabled=false;button.textContent="Buscar vídeo e música"}
+ finally{button.disabled=false;button.classList.remove("button-loading");button.textContent="Buscar vídeo e música"}
 });
-$("voltar").addEventListener("click",e=>{e.preventDefault();$("video").pause();$("video").removeAttribute("src");$("inicio").hidden=false;$("resultado").style.display="none";$("link").value="";$("msg").textContent="";window.scrollTo(0,0);$("link").focus()});
-
-const igHeaders=()=>({"Content-Type":"application/json","Authorization":"Bearer "+igToken,"X-CSRF-Token":igCsrf});
-async function igRequest(path,body,auth=true){const headers={"Content-Type":"application/json"};if(auth)Object.assign(headers,igHeaders());const r=await fetch(IG_API+"/api/instagram/"+path,{method:body?"POST":"GET",headers,body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.detail||"Não foi possível concluir esta etapa.");return d}
+$("copiar-legenda").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("legenda").textContent);$("copiar-legenda").textContent="Copiada!";setTimeout(()=>$("copiar-legenda").textContent="Copiar legenda",1800)}catch{$("copiar-legenda").textContent="Selecione e copie o texto";setTimeout(()=>$("copiar-legenda").textContent="Copiar legenda",2200)}});
+$("copiar-alt").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("alt").textContent);$("copiar-alt").textContent="Copiado!";setTimeout(()=>$("copiar-alt").textContent="Copiar ALT",1800)}catch{$("copiar-alt").textContent="Selecione e copie o texto"}});
+$("voltar").addEventListener("click",e=>{e.preventDefault();searchSequence++;$("video").pause();$("video").removeAttribute("src");$("igPreviewVideo").pause();$("igPreviewVideo").removeAttribute("src");igVideoFilename="";igApproval="";igPreviewData=null;igHideApproval();$("inicio").hidden=false;$("resultado").classList.remove("is-visible");$("resultado").style.display="none";$("link").value="";$("msg").textContent="";window.scrollTo(0,0);$("link").focus()});
+const igHeaders=()=>({"Authorization":"Bearer "+igToken,"X-CSRF-Token":igCsrf,"Content-Type":"application/json"});
+async function igRequest(path,body=null,auth=true){const headers={"Content-Type":"application/json"};if(auth)Object.assign(headers,igHeaders());const r=await fetch(IG_API+"/api/instagram/"+path,{method:body===null?"GET":"POST",headers,body:body===null?undefined:JSON.stringify(body),cache:"no-store"});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.detail||"A integração privada não está disponível agora.");return d}
 function igMessage(text,error=false){$("igStatus").textContent=text;$("igStatus").className=error?"msg err":"msg"}
-(async()=>{try{const c=await igRequest("config",null,false);if(!c.enabled){igMessage("A área privada está desativada até que a senha da área, a conta de criador e a origem HTTPS sejam configuradas de forma segura no servidor.");return}igMessage("Área privada pronta. Desbloqueie para conectar o Instagram.");$("igGate").hidden=false}catch{igMessage("A integração ainda não está disponível no servidor.")}})();
-$("igUnlock").addEventListener("submit",async e=>{e.preventDefault();const password=$("igAreaPassword").value;$("igAreaPassword").value="";try{const d=await igRequest("unlock",{password},false);igToken=d.token;igCsrf=d.csrf;$("igGate").hidden=true;$("igLogin").hidden=false;igMessage("Área desbloqueada. Agora conecte a conta configurada.")}catch(err){igMessage(err.message,true)}});
-$("igLoginForm").addEventListener("submit",async e=>{e.preventDefault();const username=$("igUsername").value,password=$("igPassword").value;$("igPassword").value="";try{const d=await igRequest("login",{username,password});$("igLogin").hidden=true;$("igPost").hidden=false;$("igAccount").textContent="Conta confirmada: @"+d.account;igMessage("Conectado. Nenhum vídeo será enviado sem sua aprovação explícita.")}catch(err){igMessage(err.message,true)}});
-$("igSuggest").addEventListener("click",async()=>{try{const d=await igRequest("suggestions",{caption:$("igCaption").value});const host=$("igTags");host.replaceChildren();d.suggestions.forEach(tag=>{const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=tag;b.addEventListener("click",()=>{const c=$("igCaption");c.value=(c.value.trimEnd()+" "+tag).trim();});host.appendChild(b)});igMessage("Cinco sugestões genéricas/derivadas do texto. Revise e escolha manualmente.")}catch(err){igMessage(err.message,true)}});
-$("igPrepare").addEventListener("click",async()=>{try{if(!igVideoFilename)throw Error("Gere primeiro um vídeo na ferramenta acima.");const d=await igRequest("approval",{video_filename:igVideoFilename,caption:$("igCaption").value});igApproval=d.approval_id;const preview=$("igPreview");preview.hidden=false;preview.textContent="PRÉVIA PARA APROVAÇÃO\nConta: @"+d.account+"\nVídeo: "+d.video_filename+"\nLegenda exata:\n"+d.caption+"\n\nConfira o vídeo acima e confirme somente se deseja publicar exatamente isto. A aprovação expira em cinco minutos.";$("igApprove").hidden=false;igMessage("Prévia pronta. Nenhum envio foi feito.")}catch(err){igMessage(err.message,true)}});
-$("igApprove").addEventListener("click",async()=>{if(!igApproval||!window.confirm("Publicar agora este vídeo, na conta exibida, com a legenda exatamente como está na prévia?"))return;$("igApprove").disabled=true;try{const d=await igRequest("publish",{approval_id:igApproval,approved:true});igApproval="";$("igApprove").hidden=true;$("igPreview").hidden=true;igMessage("Publicado no Instagram da conta @"+d.account+". ID: "+d.media_id)}catch(err){igApproval="";$("igApprove").hidden=true;igMessage(err.message,true)}finally{$("igApprove").disabled=false}});
-$("igLogout").addEventListener("click",async()=>{try{await igRequest("logout",{})}catch{}igToken="";igCsrf="";igApproval="";$("igPost").hidden=true;$("igLogin").hidden=true;$("igGate").hidden=false;igMessage("Você saiu. A sessão em memória foi encerrada.")});
+function igCaptionChanged(clearPreview=true){if(clearPreview){igApproval="";igPreviewData=null;igHideApproval()}const caption=$("igCaption");if(igTagsList.length===5){caption.value=(igGeneratedCaption.trim()+"\n\n"+igTagsList.join(" ")).trim()}else{caption.value=igGeneratedCaption.trim()}const host=$("igTags");host.replaceChildren();igTagsList.forEach(tag=>{const pill=document.createElement("span");pill.textContent=tag;host.appendChild(pill)});}
+function igHideApproval(){$("igPreview").hidden=true;$("igConsentWrap").hidden=true;$("igApprove").hidden=true;$("igConsent").checked=false;$("igApprove").disabled=true}
+async function igLoadTags(){if(!igToken||!igGeneratedCaption.trim())return;const d=await igRequest("suggestions",{caption:igGeneratedCaption});if(!Array.isArray(d.suggestions)||d.suggestions.length!==5)throw Error("Não foi possível preparar cinco hashtags. Nada foi enviado.");igTagsList=d.suggestions;igCaptionChanged()}
+(async()=>{try{const c=await igRequest("config",null,false);if(!c.enabled){igMessage("A área privada permanece desativada até a configuração segura dos secrets e da origem HTTPS exata no servidor.");return}$("igGate").hidden=false;igMessage("Área privada protegida. Desbloqueie para conectar sua conta.")}catch{igMessage("A integração privada ainda não está habilitada no servidor.")}})();
+$("igUnlock").addEventListener("submit",async e=>{e.preventDefault();const password=$("igAreaPassword").value;$("igAreaPassword").value="";try{const d=await igRequest("unlock",{password},false);igToken=d.token;igCsrf=d.csrf;$("igGate").hidden=true;$("igLogin").hidden=false;igMessage("Área desbloqueada. Informe a conta que deseja conectar.")}catch(err){igMessage(err.message,true)}});
+$("igLoginForm").addEventListener("submit",async e=>{e.preventDefault();const username=$("igUsername").value.trim(),password=$("igPassword").value;$("igPassword").value="";try{const d=await igRequest("login",{username,password});$("igLogin").hidden=true;$("igPost").hidden=false;$("igAccount").textContent="Conta confirmada: @"+d.account;igMessage("Conta conectada. A publicação continua bloqueada até revisar e confirmar a prévia exata.");if(igGeneratedCaption.trim())await igLoadTags()}catch(err){igMessage(err.message,true)}});
+$("igCaption").addEventListener("input",()=>{igApproval="";igPreviewData=null;igHideApproval()});
+$("igPrepare").addEventListener("click",async()=>{try{if(!igVideoFilename)throw Error("Gere primeiro um vídeo do TikTok.");if(!igGeneratedCaption.trim())throw Error("Gere primeiro a legenda automática do TikPost AI.");if(igTagsList.length!==5)await igLoadTags();const d=await igRequest("approval",{video_filename:igVideoFilename,caption:$("igCaption").value});igApproval=d.approval_id;igPreviewData=d;const preview=$("igPreview");preview.hidden=false;preview.textContent="PRÉVIA EXATA DO REEL\nConta: @"+d.account+"\nArquivo processado: "+d.video_filename+"\n\nLegenda exata (incluindo hashtags):\n"+d.caption+"\n\nO vídeo exibido acima é o arquivo processado que será enviado. Verifique conta, vídeo e legenda antes de confirmar. A aprovação expira em cinco minutos.";$("igConsentWrap").hidden=false;$("igApprove").hidden=false;$("igApprove").disabled=true;igMessage("Prévia exata pronta. Nenhum envio foi feito.")}catch(err){igMessage(err.message,true)}});
+$("igConsent").addEventListener("change",()=>{$("igApprove").disabled=!$("igConsent").checked||!igApproval});
+$("igApprove").addEventListener("click",async()=>{if(!igApproval||!igPreviewData||!$("igConsent").checked)return;const d=igPreviewData;if(!window.confirm("Publicar este Reel agora?\n\nConta: @"+d.account+"\nVídeo: "+d.video_filename+"\n\nLegenda exata:\n"+d.caption))return;$("igApprove").disabled=true;try{const result=await igRequest("publish",{approval_id:igApproval,approved:true});igApproval="";igPreviewData=null;igHideApproval();igMessage("Reel publicado em @"+result.account+". ID: "+result.media_id)}catch(err){igApproval="";igPreviewData=null;igHideApproval();igMessage(err.message,true)}});
+$("igLogout").addEventListener("click",async()=>{try{if(igToken)await igRequest("logout",{})}catch{}igToken="";igCsrf="";igApproval="";igPreviewData=null;igTagsList=[];$("igPost").hidden=true;$("igLogin").hidden=true;$("igGate").hidden=false;igHideApproval();igMessage("Sessão encerrada.")});
 </script>
 </body>
 </html>

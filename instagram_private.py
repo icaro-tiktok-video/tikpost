@@ -21,6 +21,8 @@ SESSION_TTL = 30 * 60
 APPROVAL_TTL = 5 * 60
 RATE_WINDOW = 15 * 60
 RATE_LIMIT = 8
+MAX_RATE_BUCKETS = 4096
+MAX_SESSIONS = 32
 ID_RE = re.compile(r"^[0-9a-f]{32}\.[a-z0-9]{1,8}$")
 _SESSIONS: dict[str, dict] = {}
 _ATTEMPTS: dict[tuple[str, str], deque[float]] = defaultdict(deque)
@@ -28,7 +30,7 @@ _LOCK = threading.RLock()
 
 
 def enabled() -> bool:
-    return all(os.environ.get(k, "").strip() for k in ("IG_AREA_PASSWORD", "IG_EXPECTED_USERNAME", "IG_ALLOWED_ORIGIN"))
+    return bool(os.environ.get("IG_AREA_PASSWORD", "").strip() and _origin())
 
 
 def _origin() -> str:
@@ -52,6 +54,9 @@ def _rate_limit(request: Request, action: str) -> None:
     now = time.monotonic()
     key = (ip, action)
     with _LOCK:
+        if key not in _ATTEMPTS and len(_ATTEMPTS) >= MAX_RATE_BUCKETS:
+            oldest = min(_ATTEMPTS, key=lambda k: _ATTEMPTS[k][-1] if _ATTEMPTS[k] else 0)
+            _ATTEMPTS.pop(oldest, None)
         bucket = _ATTEMPTS[key]
         while bucket and now - bucket[0] > RATE_WINDOW:
             bucket.popleft()
@@ -121,7 +126,7 @@ def _caption_tags(caption: str) -> list[str]:
     derived = []
     for word in words:
         normalized = unicodedata.normalize("NFKD", word).encode("ascii", "ignore").decode("ascii")
-        tag = "#" + re.sub(r"[^a-z0-9_]", "", normalized)
+        tag = "#" + re.sub(r"[^a-z0-9_]", "", normalized)[:30]
         if tag != "#" and normalized not in stop and tag not in derived:
             derived.append(tag)
     fallback = ["#reels", "#instagram", "#video", "#conteudo", "#criador" ]
@@ -143,8 +148,14 @@ def unlock(payload: UnlockRequest, request: Request):
     if not enabled() or not hmac.compare_digest(payload.password.encode(), expected.encode()):
         raise HTTPException(status_code=401, detail="Senha incorreta ou integração ainda não configurada.")
     token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    now = time.time()
     with _LOCK:
-        _SESSIONS[token] = {"csrf": csrf, "expires": time.time() + SESSION_TTL, "client": None, "username": "", "pending": None}
+        for old_token, old_session in list(_SESSIONS.items()):
+            if old_session["expires"] <= now:
+                _SESSIONS.pop(old_token, None)
+        if len(_SESSIONS) >= MAX_SESSIONS:
+            raise HTTPException(status_code=503, detail="A área privada está ocupada. Aguarde e tente novamente.")
+        _SESSIONS[token] = {"csrf": csrf, "expires": now + SESSION_TTL, "client": None, "username": "", "pending": None}
     return {"token": token, "csrf": csrf, "expires_in": SESSION_TTL}
 
 
@@ -153,20 +164,28 @@ def instagram_login(payload: InstagramLoginRequest, request: Request):
     _same_origin(request)
     _rate_limit(request, "instagram-login")
     _, session = _session(request)
-    expected = os.environ.get("IG_EXPECTED_USERNAME", "").strip().lstrip("@").casefold()
-    if not enabled() or payload.username.strip().lstrip("@").casefold() != expected:
-        raise HTTPException(status_code=400, detail="Use a conta de criador configurada para esta área.")
+    submitted_username = payload.username.strip().lstrip("@")
+    if not enabled() or not submitted_username or not re.fullmatch(r"[A-Za-z0-9._]{1,30}", submitted_username):
+        raise HTTPException(status_code=400, detail="Informe um nome de usuário válido para a conta do Instagram.")
+    client = None
     try:
         from instagrapi import Client
         client = Client()
-        client.login(payload.username.strip(), payload.password)
+        client.login(submitted_username, payload.password)
         account = client.account_info()
-        actual = str(getattr(account, "username", "") or "").strip().lstrip("@").casefold()
-        if not actual or actual != expected:
+        actual = str(getattr(account, "username", "") or "").strip().lstrip("@")
+        if not actual or actual.casefold() != submitted_username.casefold():
             raise ValueError("account mismatch")
-    except Exception as exc:
+    except Exception:
         # Never relay or log upstream exceptions; they can contain submitted data.
+        if client is not None and hasattr(client, "password"):
+            client.password = None
         raise HTTPException(status_code=502, detail="Não foi possível validar a conta. Confira os dados no próprio formulário e tente mais tarde.") from None
+    # The SDK caches the password for automatic relogin; never retain it after
+    # this explicit login. If Instagram later expires the session, fail closed.
+    if hasattr(client, "password"):
+        client.password = None
+    payload.password = ""
     session["client"], session["username"] = client, actual
     return {"account": actual, "expires_in": SESSION_TTL}
 
@@ -224,13 +243,17 @@ def publish(payload: PublishRequest, request: Request):
     if not hmac.compare_digest(hashlib.sha256(media.read_bytes()).hexdigest(), pending["hash"]):
         session["pending"] = None
         raise HTTPException(status_code=409, detail="O vídeo mudou; gere uma nova prévia antes de publicar.")
-    expected = os.environ.get("IG_EXPECTED_USERNAME", "").strip().lstrip("@").casefold()
-    if not expected or session["username"] != pending["account"] or session["username"] != expected:
-        session["pending"] = None
-        raise HTTPException(status_code=409, detail="A conta confirmada mudou; prepare uma nova aprovação.")
+    try:
+        current = session["client"].account_info()
+        current_username = str(getattr(current, "username", "") or "").strip().lstrip("@")
+    except Exception:
+        raise HTTPException(status_code=503, detail="Não foi possível confirmar a conta conectada. Nada foi enviado; conecte novamente.") from None
+    if (not current_username or current_username.casefold() != pending["account"].casefold()
+            or session["username"].casefold() != pending["account"].casefold()):
+        raise HTTPException(status_code=409, detail="A conta conectada mudou; prepare uma nova aprovação.")
     # Approval was consumed atomically above; never retry an ambiguous external side effect.
     try:
-        result = session["client"].video_upload(str(media), pending["caption"])
+        result = session["client"].clip_upload(str(media), pending["caption"])
         media_pk = str(getattr(result, "pk", "") or "")
         if not media_pk:
             raise ValueError("missing Instagram media id")

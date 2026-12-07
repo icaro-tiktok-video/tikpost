@@ -5,6 +5,9 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py instagram_private.py index.html ./
-RUN mkdir -p /data/media
+RUN groupadd --system tikpost && useradd --system --gid tikpost --create-home tikpost \
+    && mkdir -p /data/media \
+    && chown -R tikpost:tikpost /data/media
+USER tikpost
 EXPOSE 8080
 CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1"]
