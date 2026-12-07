@@ -13,7 +13,7 @@ h1{margin:0 0 22px;font-size:1.7rem;line-height:1.15;font-weight:700;letter-spac
 input{width:100%;font:inherit;color:var(--ink);background:var(--box);border:1px solid var(--line);border-radius:12px;padding:14px;outline:none}input::placeholder{color:#6b5f87}input:focus{border-color:var(--uv2);box-shadow:0 0 0 3px rgba(168,85,255,.25)}
 button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;width:100%;background:var(--uv);color:#fff;box-shadow:0 8px 24px -10px var(--uv);margin-top:12px}button:hover{background:var(--uv2)}button:disabled{opacity:.6;cursor:wait}:focus-visible{outline:3px solid var(--uv2);outline-offset:2px}
 .msg{margin-top:14px;min-height:1.3em;font-size:.95rem;color:var(--muted)}.msg.err{color:var(--err)}
-#resultado{display:none}.box{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}.label{margin:0 0 4px;color:var(--muted);font-size:.9rem}#musica{margin:0;font-weight:650;font-size:1.1rem;overflow-wrap:anywhere}video{width:100%;max-height:70vh;border-radius:14px;background:#000;display:block;margin-top:16px}.download{display:block;margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-align:center;text-decoration:none}.download:hover{border-color:var(--uv2)}.back{display:inline-block;margin-top:18px;color:var(--muted);text-decoration:underline;cursor:pointer}[hidden]{display:none!important}
+#resultado{display:none}.ig{margin-top:28px;border-top:1px solid var(--line);padding-top:22px}.ig h2{font-size:1.2rem}.ig small{color:var(--muted)}.ig button.secondary{background:#30243f;box-shadow:none}.ig textarea{width:100%;font:inherit;color:var(--ink);background:var(--box);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:100px}.ig-preview{border:1px solid var(--uv2);border-radius:14px;padding:14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}.ig-tags{display:flex;flex-wrap:wrap;gap:8px}.ig-tags button{width:auto;margin:0;padding:8px 10px;font-size:.9rem}.box{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}.label{margin:0 0 4px;color:var(--muted);font-size:.9rem}#musica{margin:0;font-weight:650;font-size:1.1rem;overflow-wrap:anywhere}video{width:100%;max-height:70vh;border-radius:14px;background:#000;display:block;margin-top:16px}.download{display:block;margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-align:center;text-decoration:none}.download:hover{border-color:var(--uv2)}.back{display:inline-block;margin-top:18px;color:var(--muted);text-decoration:underline;cursor:pointer}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -32,9 +32,17 @@ button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 18p
 <a id="baixar" class="download" href="#" rel="noopener" download>Baixar vídeo</a>
 <a id="voltar" class="back" href="#">Buscar outro vídeo</a>
 </section>
+<section class="ig" id="igArea">
+<h2>Instagram pessoal · área privada</h2>
+<p class="msg" id="igStatus" role="status" aria-live="polite">Verificando a configuração…</p>
+<div id="igGate" hidden><form id="igUnlock"><label for="igAreaPassword">Senha da área privada</label><input id="igAreaPassword" type="password" autocomplete="current-password" required><button type="submit">Desbloquear</button></form></div>
+<div id="igLogin" hidden><p>Conta de criador configurada. Os dados de login do Instagram são usados somente nesta sessão em memória.</p><form id="igLoginForm"><label for="igUsername">Usuário do Instagram</label><input id="igUsername" autocomplete="username" required><label for="igPassword">Senha do Instagram</label><input id="igPassword" type="password" autocomplete="current-password" required><button type="submit">Conectar conta</button></form></div>
+<div id="igPost" hidden><p id="igAccount"></p><label for="igCaption">Legenda exata (até 2.200 caracteres)</label><textarea id="igCaption" maxlength="2200" placeholder="Escreva a legenda do vídeo"></textarea><button class="secondary" id="igSuggest" type="button">Sugerir cinco hashtags</button><div class="ig-tags" id="igTags"></div><button id="igPrepare" type="button">Ver prévia exata</button><div id="igPreview" class="ig-preview" hidden></div><button id="igApprove" type="button" hidden>Confirmar e publicar este vídeo</button><button class="secondary" id="igLogout" type="button">Sair da área privada</button></div>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);const form=$("form");
+const IG_API="https://tiktok-legenda-python.onrender.com";let igToken="",igCsrf="",igApproval="",igVideoFilename="";
 function validLink(value){try{const u=new URL(value.trim());return u.protocol==="https:"&&/(^|\.)tiktok\.com$/i.test(u.hostname)}catch{return false}}
 form.addEventListener("submit",async e=>{
  e.preventDefault();const url=$("link").value.trim();const msg=$("msg");
@@ -45,13 +53,24 @@ form.addEventListener("submit",async e=>{
   let data={};try{data=await response.json()}catch{}
   if(!response.ok||data.erro)throw new Error(data.erro||"Não consegui processar esse vídeo. Tente outro link público.");
   $("musica").textContent=data.musica?.titulo?(data.musica.artista?`${data.musica.titulo} — ${data.musica.artista}`:data.musica.titulo):"Música não identificada automaticamente";
-  if(data.video_url){$("video").src=data.video_url;$("baixar").href=data.video_url;$("video").hidden=false;$("baixar").hidden=false}
+  if(data.video_url){igVideoFilename=data.video_url.split("/").pop();$("video").src=data.video_url;$("baixar").href=data.video_url;$("video").hidden=false;$("baixar").hidden=false}
   else{$("video").removeAttribute("src");$("video").hidden=true;$("baixar").hidden=true;throw new Error("O TikTok não forneceu um vídeo disponível para este link.")}
   $("inicio").hidden=true;$("resultado").style.display="block";window.scrollTo(0,0);
  }catch(error){msg.textContent=error instanceof TypeError?"Sem conexão com o servidor. Verifique sua internet e tente novamente.":error.message;msg.className="msg err"}
  finally{button.disabled=false;button.textContent="Buscar vídeo e música"}
 });
 $("voltar").addEventListener("click",e=>{e.preventDefault();$("video").pause();$("video").removeAttribute("src");$("inicio").hidden=false;$("resultado").style.display="none";$("link").value="";$("msg").textContent="";window.scrollTo(0,0);$("link").focus()});
+
+const igHeaders=()=>({"Content-Type":"application/json","Authorization":"Bearer "+igToken,"X-CSRF-Token":igCsrf});
+async function igRequest(path,body,auth=true){const headers={"Content-Type":"application/json"};if(auth)Object.assign(headers,igHeaders());const r=await fetch(IG_API+"/api/instagram/"+path,{method:body?"POST":"GET",headers,body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.detail||"Não foi possível concluir esta etapa.");return d}
+function igMessage(text,error=false){$("igStatus").textContent=text;$("igStatus").className=error?"msg err":"msg"}
+(async()=>{try{const c=await igRequest("config",null,false);if(!c.enabled){igMessage("A área privada está desativada até que a senha da área, a conta de criador e a origem HTTPS sejam configuradas de forma segura no servidor.");return}igMessage("Área privada pronta. Desbloqueie para conectar o Instagram.");$("igGate").hidden=false}catch{igMessage("A integração ainda não está disponível no servidor.")}})();
+$("igUnlock").addEventListener("submit",async e=>{e.preventDefault();const password=$("igAreaPassword").value;$("igAreaPassword").value="";try{const d=await igRequest("unlock",{password},false);igToken=d.token;igCsrf=d.csrf;$("igGate").hidden=true;$("igLogin").hidden=false;igMessage("Área desbloqueada. Agora conecte a conta configurada.")}catch(err){igMessage(err.message,true)}});
+$("igLoginForm").addEventListener("submit",async e=>{e.preventDefault();const username=$("igUsername").value,password=$("igPassword").value;$("igPassword").value="";try{const d=await igRequest("login",{username,password});$("igLogin").hidden=true;$("igPost").hidden=false;$("igAccount").textContent="Conta confirmada: @"+d.account;igMessage("Conectado. Nenhum vídeo será enviado sem sua aprovação explícita.")}catch(err){igMessage(err.message,true)}});
+$("igSuggest").addEventListener("click",async()=>{try{const d=await igRequest("suggestions",{caption:$("igCaption").value});const host=$("igTags");host.replaceChildren();d.suggestions.forEach(tag=>{const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=tag;b.addEventListener("click",()=>{const c=$("igCaption");c.value=(c.value.trimEnd()+" "+tag).trim();});host.appendChild(b)});igMessage("Cinco sugestões genéricas/derivadas do texto. Revise e escolha manualmente.")}catch(err){igMessage(err.message,true)}});
+$("igPrepare").addEventListener("click",async()=>{try{if(!igVideoFilename)throw Error("Gere primeiro um vídeo na ferramenta acima.");const d=await igRequest("approval",{video_filename:igVideoFilename,caption:$("igCaption").value});igApproval=d.approval_id;const preview=$("igPreview");preview.hidden=false;preview.textContent="PRÉVIA PARA APROVAÇÃO\nConta: @"+d.account+"\nVídeo: "+d.video_filename+"\nLegenda exata:\n"+d.caption+"\n\nConfira o vídeo acima e confirme somente se deseja publicar exatamente isto. A aprovação expira em cinco minutos.";$("igApprove").hidden=false;igMessage("Prévia pronta. Nenhum envio foi feito.")}catch(err){igMessage(err.message,true)}});
+$("igApprove").addEventListener("click",async()=>{if(!igApproval||!window.confirm("Publicar agora este vídeo, na conta exibida, com a legenda exatamente como está na prévia?"))return;$("igApprove").disabled=true;try{const d=await igRequest("publish",{approval_id:igApproval,approved:true});igApproval="";$("igApprove").hidden=true;$("igPreview").hidden=true;igMessage("Publicado no Instagram da conta @"+d.account+". ID: "+d.media_id)}catch(err){igApproval="";$("igApprove").hidden=true;igMessage(err.message,true)}finally{$("igApprove").disabled=false}});
+$("igLogout").addEventListener("click",async()=>{try{await igRequest("logout",{})}catch{}igToken="";igCsrf="";igApproval="";$("igPost").hidden=true;$("igLogin").hidden=true;$("igGate").hidden=false;igMessage("Você saiu. A sessão em memória foi encerrada.")});
 </script>
 </body>
 </html>

@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 import yt_dlp
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, HttpUrl
 
 ROOT = Path(__file__).resolve().parent
@@ -24,6 +25,27 @@ MEDIA_TTL_SECONDS = 60 * 60
 ALLOWED_HOSTS = {"tiktok.com", "www.tiktok.com", "vm.tiktok.com", "vt.tiktok.com"}
 
 app = FastAPI(title="TikTok video and music", docs_url=None, redoc_url=None, openapi_url=None)
+
+# Cross-origin access is opt-in and restricted to the exact configured HTTPS frontend.
+from instagram_private import router as instagram_router
+from instagram_private import _origin as instagram_allowed_origin
+_allowed_frontend = instagram_allowed_origin()
+if _allowed_frontend:
+    app.add_middleware(
+        CORSMiddleware, allow_origins=[_allowed_frontend], allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
+    )
+app.include_router(instagram_router)
+
+
+@app.middleware("http")
+async def no_store_private_instagram(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/instagram/"):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+    return response
 
 
 class GenerateRequest(BaseModel):
