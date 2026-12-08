@@ -121,9 +121,9 @@ def strip_common_metadata(source: Path, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     command = [
         "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
-        "-i", str(source), "-map", "0:v:0", "-map", "0:a?", "-sn", "-dn",
+        "-threads", "1", "-filter_threads", "1", "-i", str(source), "-map", "0:v:0", "-map", "0:a?", "-sn", "-dn",
         "-map_metadata", "-1", "-map_metadata:s", "-1", "-map_chapters", "-1",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-vf", "scale='min(720,iw)':'min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2", "-threads", "1", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
         "-metadata", "title=", "-metadata", "comment=", "-metadata", "creation_time=",
         str(destination),
